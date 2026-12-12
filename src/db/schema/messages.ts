@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, timestamp, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, timestamp, pgEnum, boolean } from "drizzle-orm/pg-core";
 import { conversations } from "./conversations.js";
 import { users } from "./users.js";
 
@@ -8,14 +8,17 @@ export const messages = pgTable("messages", {
   id: uuid("id").primaryKey().defaultRandom(),
   conversationId: uuid("conversation_id").notNull().references(() => conversations.id, { onDelete: "cascade" }),
   senderId: uuid("sender_id").notNull().references(() => users.id),
+  replyToId: uuid("reply_to_id"), // set after table creation to avoid circular ref
   content: text("content").notNull(),
-  contentType: text("content_type").notNull().default("text"), // text | image | file
+  contentType: text("content_type").notNull().default("text"),
   status: messageStatusEnum("status").notNull().default("sent"),
-  metadata: text("metadata"), // JSON string
+  isEdited: boolean("is_edited").notNull().default(false),
+  editedAt: timestamp("edited_at"),
+  deletedAt: timestamp("deleted_at"), // soft delete
+  metadata: text("metadata"),
   sentAt: timestamp("sent_at").notNull().defaultNow(),
   publishedAt: timestamp("published_at"),
   deliveredAt: timestamp("delivered_at"),
-  readAt: timestamp("read_at"),
 });
 
 export type Message = typeof messages.$inferSelect;

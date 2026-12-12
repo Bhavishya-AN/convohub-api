@@ -5,6 +5,7 @@ import { env } from "./config/env.js";
 import { projectAuth } from "./middleware/auth.js";
 import conversationsRouter from "./routes/conversations.js";
 import messagesRouter from "./routes/messages.js";
+import participantsRouter from "./routes/participants.js";
 import authRouter from "./routes/auth.js";
 import usersRouter from "./routes/users.js";
 
@@ -14,7 +15,6 @@ app.use("*", logger());
 
 app.get("/health", (c) => c.json({ status: "ok" }));
 
-// All API routes require a valid project API key
 const api = new Hono();
 api.use("*", projectAuth);
 
@@ -22,6 +22,7 @@ api.route("/auth", authRouter);
 api.route("/users", usersRouter);
 api.route("/conversations", conversationsRouter);
 api.route("/conversations", messagesRouter);
+api.route("/conversations", participantsRouter);
 
 app.route("/api/v1", api);
 
