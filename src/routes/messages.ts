@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { db } from "../db/index.js";
-import { messages, conversations, users, participants, messageReads, reactions } from "../db/schema/index.js";
+import { messages, conversations, users, participants, messageReads, reactions, attachments } from "../db/schema/index.js";
 import { eq, and, asc, isNull } from "drizzle-orm";
 import { centrifugoPublish, conversationChannel } from "../lib/centrifugo.js";
 import type { AuthVariables } from "../middleware/auth.js";
@@ -53,6 +53,7 @@ const sendSchema = z.object({
   content: z.string().min(1),
   content_type: z.enum(["text", "image", "file"]).default("text"),
   reply_to_id: z.string().uuid().optional(),
+  attachment_id: z.string().uuid().optional(),
   metadata: z.record(z.unknown()).optional(),
 });
 
@@ -80,6 +81,20 @@ router.post("/:conversationId/messages", zValidator("json", sendSchema), async (
     })
     .returning();
 
+  // Link attachment to this message if provided
+  let attachment = null;
+  if (body.attachment_id) {
+    const [att] = await db
+      .select()
+      .from(attachments)
+      .where(and(eq(attachments.id, body.attachment_id), eq(attachments.projectId, project.id)))
+      .limit(1);
+    if (att) {
+      await db.update(attachments).set({ messageId: message.id }).where(eq(attachments.id, att.id));
+      attachment = att;
+    }
+  }
+
   await publish(conversationId, "message.new", {
     message: {
       id: message.id,
@@ -87,6 +102,7 @@ router.post("/:conversationId/messages", zValidator("json", sendSchema), async (
       content: message.content,
       content_type: message.contentType,
       reply_to_id: message.replyToId,
+      attachment: attachment ? { id: attachment.id, url: attachment.url, file_name: attachment.fileName, mime_type: attachment.mimeType } : null,
       sent_at: message.sentAt,
     },
   });

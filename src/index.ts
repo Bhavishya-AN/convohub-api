@@ -6,6 +6,7 @@ import { projectAuth } from "./middleware/auth.js";
 import conversationsRouter from "./routes/conversations.js";
 import messagesRouter from "./routes/messages.js";
 import participantsRouter from "./routes/participants.js";
+import filesRouter from "./routes/files.js";
 import authRouter from "./routes/auth.js";
 import usersRouter from "./routes/users.js";
 
@@ -23,6 +24,7 @@ api.route("/users", usersRouter);
 api.route("/conversations", conversationsRouter);
 api.route("/conversations", messagesRouter);
 api.route("/conversations", participantsRouter);
+api.route("/files", filesRouter);
 
 app.route("/api/v1", api);
 
