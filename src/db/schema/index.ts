@@ -6,3 +6,4 @@ export * from "./messages.js";
 export * from "./message_reads.js";
 export * from "./reactions.js";
 export * from "./attachments.js";
+export * from "./message_deliveries.js";

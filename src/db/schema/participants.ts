@@ -12,6 +12,7 @@ export const participants = pgTable(
     userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     role: participantRoleEnum("role").notNull().default("member"),
     muted: boolean("muted").notNull().default(false),
+    lastReadMessageId: uuid("last_read_message_id"), // tracks unread count per user
     joinedAt: timestamp("joined_at").notNull().defaultNow(),
     leftAt: timestamp("left_at"),
   },
