@@ -25,6 +25,7 @@ api.route("/conversations", conversationsRouter);
 api.route("/conversations", messagesRouter);
 api.route("/conversations", participantsRouter);
 api.route("/files", filesRouter);
+api.route("/conversations", filesRouter); // GET /conversations/:id/files via files router
 
 app.route("/api/v1", api);
 
